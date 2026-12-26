@@ -1,0 +1,12 @@
+{
+  "name": "Zulito Store",
+  "short_name": "Zulito",
+  "description": "Wallpapers animados para Windows 10 e 11",
+  "lang": "pt-PT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b1430",
+  "theme_color": "#1b1430",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
