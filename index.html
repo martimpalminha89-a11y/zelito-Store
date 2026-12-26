@@ -1,0 +1,53 @@
+<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zulito Store</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#1b1430;color:#f4efff;font:17px/1.6 Figtree,'Segoe UI',sans-serif}
+canvas#c{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;pointer-events:none}a{pointer-events:auto}
+section{min-height:100vh;box-sizing:border-box;padding:8vh 7vw;display:flex;flex-direction:column;justify-content:center;max-width:36rem}
+h1,h2{font-family:Unbounded,sans-serif;line-height:1.1;margin:0 0 .5em}h1{font-size:clamp(2.6rem,7vw,5rem)}
+.b{align-self:flex-start;background:#ffb000;color:#1b1430;padding:14px 26px;border-radius:10px;font-weight:600;text-decoration:none}
+@media(max-width:800px){section{justify-content:flex-end}h1,h2,p{text-shadow:0 2px 12px #1b1430}}
+</style></head><body><canvas id="c"></canvas><main>
+<section><h1>Zulito Store</h1><p>Dá vida ao teu ambiente de trabalho com wallpapers animados. Para Windows 10 e 11.</p><a class="b" href="ZulitoStore.exe" download>Descarregar para Windows</a></section>
+<section><h2>Os teus vídeos, atrás dos ícones</h2><p>Arrasta um vídeo, GIF ou imagem para a app e aplica com dois cliques. Já traz três cenas animadas: Neve, Nuvens e Aurora.</p></section>
+<section><h2>Hora e data sempre à vista</h2><p>Liga o relógio no próprio wallpaper e deixa a app abrir com o Windows.</p><a class="b" href="ZulitoStore.exe" download>Descarregar para Windows</a></section>
+</main>
+<script>
+if(location.hostname.endsWith('.github.io')){
+const dono=location.hostname.split('.')[0],repo=location.pathname.split('/')[1]||location.hostname;
+document.querySelectorAll('a.b').forEach(a=>a.href=`https://github.com/${dono}/${repo}/releases/latest/download/ZulitoStore.exe`);
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(window.THREE){
+const R=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(40,1,.1,100);C.position.z=12;
+const pc=new THREE.Group();S.add(pc);
+const box=(w,h,d,col,y,z=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:col,roughness:.4}));m.position.set(0,y,z);pc.add(m)};
+box(5.3,3.1,.25,0x0b0814,0);box(.5,1,.2,0x8d80b8,-1.9,-.1);box(2.2,.15,1.1,0x8d80b8,-2.4);
+const cv=document.createElement('canvas');cv.width=640;cv.height=360;const g=cv.getContext('2d'),tx=new THREE.CanvasTexture(cv);
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(5.05,2.85),new THREE.MeshBasicMaterial({map:tx}));scr.position.z=.13;pc.add(scr);
+S.add(new THREE.AmbientLight(0xffffff,.6));const L=new THREE.DirectionalLight(0xffc766,1);L.position.set(3,4,5);S.add(L);
+const pts=[];for(let i=0;i<900;i++)pts.push((Math.random()-.5)*30,(Math.random()-.5)*20,(Math.random()-.5)*14-4);
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xcbbcff,size:.05}));S.add(stars);
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+let wide;function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();wide=w>800;pc.scale.setScalar(wide?1:.6)}
+addEventListener('resize',size);size();
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop(ms){const t=calm?0:ms/1000,p=scrollY/innerHeight;
+const sky=g.createLinearGradient(0,0,0,360);sky.addColorStop(0,['#12213f','#3b78b8','#06151c'][Math.min(2,Math.round(p))]);sky.addColorStop(1,'#6b4fc4');g.fillStyle=sky;g.fillRect(0,0,640,360);
+['#ffb000','#ff6f91','#3de8a0'].forEach((col,i)=>{g.fillStyle=col;g.globalAlpha=.55;g.beginPath();g.moveTo(0,360);for(let x=0;x<=640;x+=20)g.lineTo(x,210+i*40+Math.sin(x/90+t+i*2)*28);g.lineTo(640,360);g.fill()});
+g.globalAlpha=1;g.fillStyle='#fff';g.font='48px Figtree,sans-serif';g.fillText(new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}),480,70);tx.needsUpdate=true;
+pc.position.set(wide?2.8:0,wide?0:1.6,0);pc.rotation.set(my*.25,-.35+mx*.5+Math.sin(t*.6)*.08+p*.25,0);stars.rotation.y=t*.02;
+R.render(S,C);requestAnimationFrame(loop)})(0);
+}
+</script>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body></html>
