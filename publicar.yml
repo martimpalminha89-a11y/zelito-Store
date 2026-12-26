@@ -1,0 +1,35 @@
+name: Publicar
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r app/requirements.txt
+      - run: pyinstaller --noconfirm --onefile --windowed --name ZulitoStore app/zulito.py
+      - run: gh release create "v1.0.${{ github.run_number }}" dist/ZulitoStore.exe --title "Zulito Store 1.0.${{ github.run_number }}" --notes "Versão para Windows 10 e 11"
+        env:
+          GH_TOKEN: ${{ github.token }}
+  site:
+    needs: exe
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
